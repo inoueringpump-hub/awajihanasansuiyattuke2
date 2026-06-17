@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="アジサイと蛍の日本庭園を散策し、カメラ設定を変えながら撮影できる3D体験アプリ。"
+    />
+    <title>蛍と紫陽花の日本庭園 - Hydrangea & Firefly Garden</title>
+    <script type="module" crossorigin src="./index-g0WtVJck.js"></script>
+    <link rel="stylesheet" crossorigin href="./index-BEoscMen.css">
+  </head>
+  <body>
+    <div id="flash-overlay"></div>
+    <canvas id="garden-canvas"></canvas>
+
+    <div id="loader">
+      <div class="loader-content welcome-modal-panel">
+        <h1 class="japanese-title">水辺に揺れる蛍光</h1>
+        <p class="english-title">Hydrangea & Firefly Japanese Garden</p>
+
+        <div id="loader-spinner" class="spinner"></div>
+        <p id="loader-status" class="loading-status">庭園を整えています...</p>
+
+        <div id="welcome-settings" class="welcome-settings-group hidden">
+          <p class="welcome-instruction">入園前に、好みの環境へ調整できます。</p>
+
+          <div class="welcome-field">
+            <label for="welcome-fireflies"><i class="fa-solid fa-wand-magic-sparkles"></i> 蛍の数: <span id="val-welcome-fireflies">200</span></label>
+            <input type="range" id="welcome-fireflies" min="50" max="500" value="200" step="10" />
+          </div>
+
+          <div class="welcome-field">
+            <label for="welcome-wind"><i class="fa-solid fa-wind"></i> 風の強さ: <span id="val-welcome-wind">普通</span></label>
+            <input type="range" id="welcome-wind" min="0" max="2" value="1" step="0.5" />
+          </div>
+
+          <div class="welcome-field">
+            <label for="welcome-quality"><i class="fa-solid fa-gauge-high"></i> 描画品質</label>
+            <select id="welcome-quality" class="select-control">
+              <option value="balanced" selected>標準</option>
+              <option value="performance">軽量</option>
+              <option value="quality">高品質</option>
+            </select>
+          </div>
+
+          <div class="welcome-toggles">
+            <button id="btn-welcome-tod" class="btn btn-toggle" title="昼夜を切り替える">
+              <i class="fa-solid fa-moon"></i> <span id="txt-welcome-tod">夜間モード</span>
+            </button>
+            <button id="btn-welcome-audio" class="btn btn-toggle" title="環境音を切り替える">
+              <i class="fa-solid fa-volume-mute"></i> <span id="txt-welcome-audio">消音中</span>
+            </button>
+            <button id="btn-welcome-rain" class="btn btn-toggle" title="雨を切り替える">
+              <i class="fa-solid fa-cloud-showers-heavy"></i> <span id="txt-welcome-rain">晴天中</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn btn-primary hidden" tabindex="-1">
+          <i class="fa-solid fa-person-walking-to-line"></i> 庭園に入る
+        </button>
+      </div>
+    </div>
+
+    <div id="ui-container" class="fade-in hidden">
+      <header class="garden-header">
+        <h1 class="japanese-title">蛍と紫陽花の日本庭園</h1>
+        <p class="english-title">Hydrangea & Firefly Japanese Garden</p>
+      </header>
+
+      <div class="panel controls-panel" id="controls-panel">
+        <button id="btn-minimize-panel" class="btn-minimize" title="パネルを閉じる">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div class="panel-section">
+          <h3><i class="fa-solid fa-camera"></i> 視点切り替え</h3>
+          <div class="btn-group">
+            <button id="btn-view-default" class="btn active" title="庭園全体を見る"><i class="fa-solid fa-eye"></i> 俯瞰</button>
+            <button id="btn-view-hydrangea" class="btn" title="紫陽花を近くで見る"><i class="fa-solid fa-spa"></i> 紫陽花</button>
+            <button id="btn-view-totoro" class="btn" title="木彫り像を見る"><i class="fa-solid fa-tree"></i> 木彫り像</button>
+            <button id="btn-view-walk" class="btn" title="庭園を歩く"><i class="fa-solid fa-shoe-prints"></i> 散策</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3><i class="fa-solid fa-sliders"></i> 庭園の調整</h3>
+          <div class="slider-group">
+            <label for="slider-fireflies"><i class="fa-solid fa-wand-magic-sparkles"></i> 蛍の数: <span id="val-fireflies">200</span></label>
+            <input type="range" id="slider-fireflies" min="50" max="500" value="200" step="10" />
+          </div>
+          <div class="slider-group">
+            <label for="slider-wind"><i class="fa-solid fa-wind"></i> 風の強さ: <span id="val-wind">普通</span></label>
+            <input type="range" id="slider-wind" min="0" max="2" value="1" step="0.5" />
+          </div>
+          <div class="slider-group">
+            <label for="slider-quality"><i class="fa-solid fa-gauge-high"></i> 描画品質</label>
+            <select id="slider-quality" class="select-control">
+              <option value="balanced" selected>標準</option>
+              <option value="performance">軽量</option>
+              <option value="quality">高品質</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-section toggles">
+          <button id="btn-tod" class="btn btn-toggle" title="昼夜を切り替える">
+            <i class="fa-solid fa-moon"></i> <span id="txt-tod">夜間モード</span>
+          </button>
+          <button id="btn-audio" class="btn btn-toggle" title="環境音を切り替える">
+            <i class="fa-solid fa-volume-mute"></i> <span id="txt-audio">消音中</span>
+          </button>
+          <button id="btn-rain" class="btn btn-toggle" title="雨を切り替える">
+            <i class="fa-solid fa-cloud-showers-heavy"></i> <span id="txt-rain">晴天中</span>
+          </button>
+        </div>
+
+        <div class="panel-section">
+          <button id="btn-camera" class="btn btn-primary btn-block" title="カメラを構える">
+            <i class="fa-solid fa-camera-retro"></i> カメラを構える
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-restore-panel" class="btn-restore-panel hidden" title="設定を開く">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+
+      <div id="joystick-wrapper" class="joystick-container">
+        <div id="joystick-knob"></div>
+        <div class="joystick-label">ドラッグして移動</div>
+      </div>
+
+      <div id="walk-help" class="panel help-panel hidden">
+        <h3><i class="fa-solid fa-keyboard"></i> 散策の操作</h3>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> : 歩く</p>
+        <p><kbd>ジョイスティック</kbd> : 移動</p>
+        <p><kbd>画面ドラッグ</kbd> : 視点移動</p>
+        <p><kbd>Shift</kbd> : 走る</p>
+      </div>
+
+      <footer class="garden-footer">
+        <p>&copy; 2026 Japanese Garden Experience. Drag to rotate. Scroll to zoom.</p>
+      </footer>
+    </div>
+
+    <div id="camera-finder-overlay" class="camera-finder-overlay hidden">
+      <div id="camera-noise-overlay" class="camera-noise-overlay"></div>
+      <div id="camera-blur-overlay" class="camera-blur-overlay"></div>
+      <div id="camera-focus-overlay" class="camera-focus-overlay"></div>
+
+      <div class="viewfinder-frame">
+        <div class="viewfinder-reticle">
+          <div class="reticle-circle"></div>
+          <div class="reticle-cross"></div>
+        </div>
+        <div class="viewfinder-grid-h1"></div>
+        <div class="viewfinder-grid-h2"></div>
+        <div class="viewfinder-grid-v1"></div>
+        <div class="viewfinder-grid-v2"></div>
+      </div>
+
+      <div class="camera-status-bar">
+        <div class="status-item font-digital" id="status-lens">50mm</div>
+        <div class="status-item font-digital" id="status-aperture">F5.6</div>
+        <div class="status-item font-digital" id="status-ss">1/250s</div>
+        <div class="exposure-meter">
+          <div class="meter-labels">
+            <span>-3</span><span>-2</span><span>-1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span>
+          </div>
+          <div class="meter-track">
+            <div id="meter-needle" class="meter-needle"></div>
+          </div>
+        </div>
+        <div class="status-item font-digital" id="status-iso">ISO 400</div>
+        <div class="status-item font-digital" id="status-wb">WB 太陽光</div>
+      </div>
+
+      <div class="camera-sim-controls">
+        <div class="camera-panel-title">
+          <span>Camera Settings</span>
+          <small>Adjust, then hold the camera</small>
+        </div>
+        <div class="sim-section">
+          <h4>LENS (焦点距離)</h4>
+          <div class="sim-btn-group" id="group-lens">
+            <button class="sim-btn" data-val="20">20mm</button>
+            <button class="sim-btn active" data-val="50">50mm</button>
+            <button class="sim-btn" data-val="100">100mm</button>
+            <button class="sim-btn" data-val="200">200mm</button>
+          </div>
+        </div>
+
+        <div class="sim-section">
+          <h4>APERTURE (絞り)</h4>
+          <div class="sim-btn-group" id="group-aperture">
+            <button class="sim-btn" data-val="1.4">F1.4</button>
+            <button class="sim-btn" data-val="2.8">F2.8</button>
+            <button class="sim-btn active" data-val="5.6">F5.6</button>
+            <button class="sim-btn" data-val="11">F11</button>
+          </div>
+        </div>
+
+        <div class="sim-section">
+          <h4>SHUTTER SPEED (SS)</h4>
+          <div class="sim-btn-group" id="group-ss">
+            <button class="sim-btn" data-val="1/1000">1/1000s</button>
+            <button class="sim-btn active" data-val="1/250">1/250s</button>
+            <button class="sim-btn" data-val="1/60">1/60s</button>
+            <button class="sim-btn" data-val="1/8">1/8s</button>
+            <button class="sim-btn" data-val="1/2">1/2s</button>
+            <button class="sim-btn" data-val="1">1s</button>
+            <button class="sim-btn" data-val="2">2s</button>
+            <button class="sim-btn" data-val="5">5s</button>
+            <button class="sim-btn" data-val="10">10s</button>
+          </div>
+        </div>
+
+        <div class="sim-section">
+          <h4>ISO (感度)</h4>
+          <div class="sim-btn-group" id="group-iso">
+            <button class="sim-btn" data-val="100">100</button>
+            <button class="sim-btn active" data-val="400">400</button>
+            <button class="sim-btn" data-val="1600">1600</button>
+            <button class="sim-btn" data-val="6400">6400</button>
+          </div>
+        </div>
+
+        <div class="sim-section">
+          <h4>WHITE BALANCE (WB)</h4>
+          <div class="sim-btn-group" id="group-wb">
+            <button class="sim-btn active" data-val="daylight">太陽光</button>
+            <button class="sim-btn" data-val="cloudy">曇天</button>
+            <button class="sim-btn" data-val="tungsten">電球</button>
+            <button class="sim-btn" data-val="fluorescent">蛍光灯</button>
+          </div>
+        </div>
+
+        <div class="sim-section">
+          <h4>FOCUS (ピント)</h4>
+          <div class="sim-btn-group" id="group-focus">
+            <button class="sim-btn active" data-val="AF">オート</button>
+            <button class="sim-btn" data-val="MF">マニュアル</button>
+          </div>
+          <div id="mf-slider-container" class="slider-group hidden camera-mf-slider">
+            <label for="slider-focus-dist">ピント距離: <span id="val-focus-dist">10.0m</span></label>
+            <input type="range" id="slider-focus-dist" min="1.5" max="60.0" value="10.0" step="0.5" />
+          </div>
+        </div>
+
+        <div class="sim-actions">
+          <button id="btn-shutter" class="btn btn-shutter">
+            <i class="fa-solid fa-camera-retro"></i> シャッターを切る
+          </button>
+          <button id="btn-exit-camera" class="btn btn-exit-camera">
+            <i class="fa-solid fa-person-walking-arrow-loop-left"></i> カメラを下ろす
+          </button>
+        </div>
+      </div>
+
+      <div id="exposure-progress-overlay" class="exposure-progress-overlay hidden">
+        <div class="exposure-progress-box">
+          <div class="exposure-spinner"></div>
+          <div class="exposure-progress-text">露光中... <span id="exposure-progress-time">0.0s / 10.0s</span></div>
+          <div class="exposure-progress-bar-container">
+            <div id="exposure-progress-bar" class="exposure-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
